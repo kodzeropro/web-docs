@@ -87,6 +87,13 @@ try { await RecordModel.get('bad_id') }
 catch (e) {
   if (e.name === 'KodzeroApiError') console.log(e.statusCode, e.message)
 }
+
+// Server-side validation error on create/update: statusCode 422, e.fieldErrors = { [fieldPath]: string[] }
+// API response: {"ok": false, "error": "Validation failed", "fieldErrors": {"age": ["Check the type of 'age': expected Number, received String"]}}
+try { await RecordModel.create({ name: 'John', age: '2' }) }
+catch (e) {
+  if (e.name === 'KodzeroApiError' && e.statusCode === 422) console.log(e.fieldErrors)
+}
 ```
 
 ## Примеры промптов для разных задач

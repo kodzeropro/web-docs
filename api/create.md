@@ -71,7 +71,7 @@ Content-Type: application/json
 }
 ```
 
-**HTTP статус:** `400`
+**HTTP статус:** `422`
 
 Подробнее о формате `fieldErrors`: [Ошибки валидации](/api/errors#ошибки-валидации).
 

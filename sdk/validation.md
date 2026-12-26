@@ -98,3 +98,7 @@ const Product = kodzero.createModel<Product>({
 const product = new Product({ ... })
 product.validate() // Error: No schema defined for validation
 ```
+
+## Валидация на сервере
+
+Метод `validate()` проверяет данные локально, по схеме модели. Независимо от этого, при создании и обновлении записей сервер проверяет данные по [схеме коллекции](/collections/schema). Если проверка не пройдена, SDK выбросит `KodzeroApiError` со статусом `422` и ошибками по полям в `error.fieldErrors` — см. [Обработка ошибок](./errors#ошибки-валидации).

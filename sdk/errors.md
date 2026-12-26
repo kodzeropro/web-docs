@@ -14,6 +14,7 @@ class KodzeroApiError extends Error {
   statusCode: number    // HTTP код ответа
   message: string       // Сообщение об ошибке
   details: string       // Дополнительные детали
+  fieldErrors?: Record<string, string[]> // Ошибки валидации по полям (только при ошибке валидации)
 }
 ```
 
@@ -46,6 +47,26 @@ try {
 }
 ```
 
+### Ошибки валидации
+
+Если данные при создании или обновлении записи не прошли валидацию на сервере, API возвращает статус `422`, а в `error.fieldErrors` содержатся ошибки по каждому полю. Ключ — путь к полю (для вложенных полей через точку, например `random.test`), значение — массив сообщений:
+
+```js
+try {
+  await Car.create({ model: 'BMW', year: '2020' })
+} catch (error) {
+  if (error.name === 'KodzeroApiError' && error.fieldErrors) {
+    for (const [field, messages] of Object.entries(error.fieldErrors)) {
+      console.error(`${field}: ${messages.join('; ')}`)
+    }
+    // model: Value must have at least 15 characters; Value must be between 15 and 16 characters
+    // year: Check the type of 'year': expected Number, received String
+  }
+}
+```
+
+Подробнее о формате ответа: [Ошибки валидации API](/api/errors#ошибки-валидации).
+
 ### Обработка по HTTP-кодам
 
 ```js
@@ -69,6 +90,11 @@ try {
       case 404:
         // Не найдено
         alert('Документ не найден')
+        break
+      case 422:
+        // Ошибка валидации
+        alert('Данные не прошли валидацию')
+        console.error(error.fieldErrors)
         break
       case 429:
         // Слишком много запросов
