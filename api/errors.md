@@ -11,6 +11,30 @@
 }
 ```
 
+## Ошибки валидации
+
+Если данные при создании или обновлении записи не прошли валидацию, ответ дополнительно содержит поле `fieldErrors` — объект, где ключ — путь к полю, а значение — массив сообщений об ошибках для этого поля:
+
+```json
+{
+  "ok": false,
+  "error": "Validation failed",
+  "fieldErrors": {
+    "title": [
+      "Value must have at least 5 characters",
+      "Value must be between 5 and 100 characters"
+    ],
+    "version": [
+      "Check the type of 'version': expected Number, received String"
+    ]
+  }
+}
+```
+
+- Для вложенных полей путь указывается через точку (например, `key.level2`).
+- Одно поле может содержать несколько ошибок.
+- Поле `fieldErrors` присутствует только в ошибках валидации.
+
 ## Коды ошибок
 
 ### 400 Bad Request
@@ -64,6 +88,12 @@ const data = await response.json()
 
 if (!data.ok) {
   console.error(`Error: ${data.error}`)
+
+  if (data.fieldErrors) {
+    for (const [field, messages] of Object.entries(data.fieldErrors)) {
+      console.error(`${field}: ${messages.join('; ')}`)
+    }
+  }
   return
 }
 

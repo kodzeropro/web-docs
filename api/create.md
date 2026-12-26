@@ -64,11 +64,16 @@ Content-Type: application/json
 ```json
 {
   "ok": false,
-  "error": "<string>"
+  "error": "Validation failed",
+  "fieldErrors": {
+    "<field>": ["<string>"]
+  }
 }
 ```
 
 **HTTP статус:** `400`
+
+Подробнее о формате `fieldErrors`: [Ошибки валидации](/api/errors#ошибки-валидации).
 
 ## Авторизация
 
